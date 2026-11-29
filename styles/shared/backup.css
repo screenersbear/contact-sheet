@@ -5,7 +5,7 @@
    notebook's styles/shared/. */
 .dfb-dim { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: flex-end; justify-content: center; background: rgba(49, 61, 69, 0); transition: background .2s; }
 .dfb-dim.in { background: rgba(49, 61, 69, .5); }
-.dfb-sheet { width: 100%; max-width: 480px; max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box; padding: 0 16px calc(24px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: #FFFFFF; color: #313D45; text-align: left; transform: translateY(100%); transition: transform .22s ease-out; }
+.dfb-sheet { width: 100%; max-width: 480px; max-height: calc(100% - 40px); overflow-y: auto; overscroll-behavior-y: none; box-sizing: border-box; padding: 0 16px calc(24px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: #FFFFFF; color: #313D45; text-align: left; transform: translateY(100%); transition: transform .22s ease-out; }
 .dfb-dim.in .dfb-sheet { transform: none; }
 .dfb-grab { display: block; width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: #D6DADD; }
 .dfb-head { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; }

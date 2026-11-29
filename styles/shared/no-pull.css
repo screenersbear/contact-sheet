@@ -1,0 +1,9 @@
+/* Pulling past an end moves nothing (Starky, 29 Nov: on his iPhone, pulling
+   down pulled the band away from the top and showed white behind it). The
+   page never bounces, nor does a box of writing; every list that scrolls up
+   and down says overscroll-behavior-y: none where it's made, and a row that
+   only scrolls sideways says overflow-y: hidden, so a swipe up or down that
+   starts on it still moves the list it's in. What CSS can't hold still,
+   shared/data/edge-pull.js does. tests/e2e/_no-pull-gap.mjs checks it on
+   every screen. */
+html, body, textarea { overscroll-behavior-y: none; }

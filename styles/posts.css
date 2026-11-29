@@ -16,7 +16,7 @@
 .posts-tag { display: flex; }
 .posts-title { margin-top: 12px; }
 .posts-label { display: block; margin: 22px 0 0; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
-.posts-strip { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.posts-strip { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .posts-strip::-webkit-scrollbar { display: none; }
 .posts-slide { flex: none; display: block; width: 240px; height: 320px; border-radius: 4px; background: #EFEFEA; scroll-snap-align: start; }
 .posts-dots { display: flex; justify-content: center; gap: 5px; margin-top: 10px; }

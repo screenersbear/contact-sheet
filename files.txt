@@ -18,6 +18,7 @@ built/shared-data.js smaller
   data/shared/links.js
   data/shared/connect.js
   data/shared/year.js
+  data/shared/edge-pull.js
   data/shared/people.js
   data/shared/people-things.js
   data/shared/asks.js
@@ -33,6 +34,7 @@ built/app.css smaller
   styles/base.css
   styles/shared/connect.css
   styles/shared/backup.css
+  styles/shared/no-pull.css
   styles/hero-band.css
   styles/top-bar.css
   styles/sections.css

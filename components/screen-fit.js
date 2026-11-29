@@ -64,21 +64,30 @@ export function nudgeScreen(tries = 5, full = 0) {
     else go(tries);
   });
 }
-// Installed, the bars show once iOS has its height right (styles/contents.css), so
-// they never show high and then drop.
-if (!iPhoneApp) html.classList.add('settled');
-else setTimeout(() => html.classList.add('settled'), 3500); // whatever happens, they show
+// Installed, what's pinned at the foot is out of sight only while a short
+// screen is put right (html.fitting, styles/contents.css), so it never shows
+// high and drops, and never for more than 1.5 s. On a screen that's right it
+// shows from the first moment (Starky, 29 Nov: as in the other notebooks).
+let fitTimer = 0;
+function fitting(on) {
+  clearTimeout(fitTimer);
+  html.classList.toggle('fitting', on);
+  if (on) fitTimer = setTimeout(() => html.classList.remove('fitting'), 1500);
+}
 if (iPhoneApp) {
   const soon = (ms) => setTimeout(() => {
     if (turned()) return;
-    if (!nudging && screenGap() > 0) html.classList.remove('settled'); // short again (coming back)
+    if (!nudging && screenGap() > 0) fitting(true); // short (opening, or coming back)
     nudgeScreen().then((gap) => {
-      html.classList.add('settled');
+      fitting(false);
       if (turned()) return;
       html.classList.toggle('is-short', gap > 0);
       window.dispatchEvent(new Event('resize'));
     });
   }, ms);
+  // Measured at once, not once the page has loaded.
+  if (!turned() && screenGap() > 0) fitting(true);
+  soon(0);
   window.addEventListener('load', () => soon(120));
   window.addEventListener('pageshow', () => soon(80));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(80); });

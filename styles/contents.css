@@ -12,9 +12,10 @@
 }
 .nb.is-reading .nb-toc { opacity: 1; }
 .nb-toc[hidden] { display: none; }
-/* Installed, the sun shows once iOS has its height right (components/screen-fit.js
-   adds .settled), so it never shows high and then drops. */
-@media (display-mode: standalone) { html:not(.settled) .nb-sun { visibility: hidden; } }
+/* Installed, the sun is out of sight only while iOS is put right on a screen it
+   opened short (components/screen-fit.js adds .fitting, for 1.5 s at most), so
+   it never shows high and then drops. */
+@media (display-mode: standalone) { html.fitting .nb-sun { visibility: hidden; } }
 .toc-page {
   --side: max(16px, calc((100vw - 560px) / 2));
   position: absolute;
@@ -22,7 +23,7 @@
   box-sizing: border-box;
   padding: 0 var(--side) calc(var(--sa-b) + 24px);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   touch-action: pan-y;
   font-family: var(--ui);
   color: var(--text);

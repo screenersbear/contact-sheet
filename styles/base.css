@@ -90,7 +90,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 
-html { background: var(--hero); }
+html { background: var(--hero); overscroll-behavior: none; }
 
 body {
   margin: 0;
