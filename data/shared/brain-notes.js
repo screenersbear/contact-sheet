@@ -48,6 +48,15 @@
         { id: 'colors', name: 'Notebook color', says: 'The notebook color you pick in Options.' },
       ],
     },
+    rounds: {
+      name: 'Rounds',
+      blurb: 'Keeping in touch: the moves you make, the ones you put off, how many a day.',
+      kinds: [
+        { id: 'moves', name: 'Moves done', says: 'The kind of each move you mark done, how you made it, whether it was the one due, and whether a promise came with it. Never who, what you said or your note.' },
+        { id: 'later', name: 'Moves put off', says: 'The kind of move you put off with Later. Never who.' },
+        { id: 'pace', name: 'Moves a day', says: 'How many moves a day you set in Options.' },
+      ],
+    },
   };
 
   const key = (app) => `df-brain-notes-${app}`;
