@@ -8,6 +8,7 @@ import { saveProject, listTemplates } from '../data/db.js';
 import { blankLayout, layoutFromTemplate } from '../data/templates.js';
 import { templateChoices } from '../data/story-templates.js';
 import { DEFAULT_RATIO } from '../data/formats.js';
+import { newLayoutLine, tell } from '../data/brain-lines.js';
 import { openSheet } from '../components/sheet.js';
 import { shortBandHtml, CLOSE } from '../components/band.js';
 import { marksHtml } from '../components/guide-marks.js';
@@ -59,6 +60,7 @@ export async function newLayout() {
       const p = await saveProject({ name: dateName(), photoIds: [], thumb: null, ...layout });
       s.close();
       location.hash = `#/edit/${p.id}`;
+      tell(newLayoutLine({ ratio: p.ratio, template: !!t }));
     }
 
     function go(dir) {

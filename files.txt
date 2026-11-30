@@ -28,8 +28,10 @@ built/shared-data.js smaller
   data/shared/backup-books.js
   data/shared/backup-json.js
   data/shared/backups.js
+  data/shared/brain-notes.js
   components/shared/backup-sheet.js
   components/shared/restore-sheet.js
+  components/shared/brain-sheet.js
   components/shared/pending-sheet.js
   components/shared/way-back.js
 
@@ -39,6 +41,7 @@ built/app.css smaller
   styles/shared/connect.css
   styles/shared/backup.css
   styles/shared/no-pull.css
+  styles/shared/brain.css
   styles/hero-band.css
   styles/top-bar.css
   styles/sections.css

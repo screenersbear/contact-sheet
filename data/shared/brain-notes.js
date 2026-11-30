@@ -38,6 +38,16 @@
         { id: 'colors', name: 'Notebook color', says: 'The notebook color you pick in Options.' },
       ],
     },
+    'contact-sheet': {
+      name: 'Layouts',
+      blurb: 'Your layouts: the sizes you make, the grids you pick, how you export them.',
+      kinds: [
+        { id: 'layouts', name: 'New layouts', says: 'The size of each layout you make, and whether it starts blank or from a template. Never its name, the template’s name or its photos.' },
+        { id: 'grids', name: 'Slide grids', says: 'The grid you pick for a slide or a new slide, and the layout’s size. Never the layout or its photos.' },
+        { id: 'exports', name: 'Exports', says: 'The size you export, how many slides, how many are videos, and whether you shared or downloaded them. Never the layout.' },
+        { id: 'colors', name: 'Notebook color', says: 'The notebook color you pick in Options.' },
+      ],
+    },
   };
 
   const key = (app) => `df-brain-notes-${app}`;

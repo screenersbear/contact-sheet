@@ -9,6 +9,7 @@ import { previewCanvas } from '../components/render.js';
 import { openSheet } from '../components/sheet.js';
 import { choiceSheet, promptSheet, confirmSheet } from '../components/dialogs.js';
 import { esc } from '../components/util.js';
+import { gridLine, tell } from '../data/brain-lines.js';
 
 export function addSlideLayouts(ed) {
   Object.assign(ed, { pickLayout, addSlideWith, addSlide, layoutThisSlide, topMore, rename, leave });
@@ -72,6 +73,7 @@ export function addSlideLayouts(ed) {
     ed.render();
     ed.showSlide(ed.p.slides - 1);
     ed.commit();
+    tell(gridLine({ name: layout.name, ratio: ed.p.ratio, added: true }));
   }
 
   // The Grid button: a new grid of boxes for the slide on screen.
@@ -86,6 +88,7 @@ export function addSlideLayouts(ed) {
     }
     ed.render();
     ed.commit();
+    tell(gridLine({ name: l.name, ratio: ed.p.ratio }));
   }
 
   function openBorders() {

@@ -13,6 +13,7 @@ import { esc, slug, downloadBlob, isPhone } from '../components/util.js';
 import { openSource, exportScale, renderSlides } from '../data/slide-images.js';
 import { openLayoutPdf } from './notebook-export.js';
 import { dragToReorder } from './export-drag.js';
+import { exportLine, tell } from '../data/brain-lines.js';
 
 const PDF_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>';
 const GO_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -153,9 +154,11 @@ export function openExport(p, photos) {
     save.addEventListener('click', async () => {
       const list = chosen();
       if (!list.length) return;
+      const saved = (shared) => tell(exportLine({ ratio: p.ratio, slides: list.length, videos: list.filter((f) => String(f.mime).startsWith('video/')).length, shared }));
       if (canShare) {
         try {
           await navigator.share({ files: list.map((f) => new File([f.blob], f.name, { type: f.mime })) });
+          saved(true);
           s.close();
         } catch (e) {
           // Cancelling the share sheet stays here, to change the picks or try again.
@@ -165,6 +168,7 @@ export function openExport(p, photos) {
       }
       if (list.length === 1) downloadBlob(list[0].blob, list[0].name);
       else downloadBlob(await makeZip(list), `${base}.zip`);
+      saved(false);
       s.close();
     });
 

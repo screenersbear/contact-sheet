@@ -1,12 +1,14 @@
 // Options (the ≡ in the band, and the sun beside the shut notebook), in the
 // round 2 look (07-options), as Ref's: the notebook's colour as swatches,
 // then rows for exporting everything, backups and help. On its own (not in
-// the suite) also where it starts and the stickers.
+// the suite) also where it starts and the stickers. For the brain opens what
+// Layouts writes down for his brain (components/shared/brain-sheet.js).
 import { openSheet } from '../components/sheet.js';
 import { openNotebookExport } from './notebook-export.js';
 import { openStickers } from '../components/sticker-sheets.js';
 import { openIntro } from './intro.js';
 import { backUp, restoreBackup } from './options-backup.js';
+import { colorLine, tell } from '../data/brain-lines.js';
 
 export const BOOK_KEY = 'contact-sheet-book'; // also read in index.html, before the first paint
 export const START_KEY = 'contact-sheet-start';
@@ -61,6 +63,8 @@ export function openOptions(stickers) {
       ${alone ? `<span class="opt-label opt-gap">Cover</span><div class="opt-rows">${row('data-stickers', 'Stickers')}</div>` : ''}
       <span class="opt-label opt-gap">Backups</span>
       <div class="opt-rows">${row('data-backup', 'Back up')}${row('data-restore-backup', 'Restore a backup')}</div>
+      <span class="opt-label opt-gap">Your brain</span>
+      <div class="opt-rows">${row('data-brain', 'For the brain', 'What Layouts writes down for it, and your switches')}</div>
       <span class="opt-label opt-gap">Help</span>
       <div class="opt-rows">${row('data-intro', 'How it works')}</div>`,
   });
@@ -68,6 +72,7 @@ export function openOptions(stickers) {
     const color = e.target.closest('[data-color]');
     if (color) {
       useBook(color.dataset.color);
+      tell(colorLine(COLORS.find(([k]) => k === color.dataset.color)?.[1]));
       s.body.querySelector('[data-colors]').innerHTML = colorsHtml();
       return;
     }
@@ -90,6 +95,9 @@ export function openOptions(stickers) {
     } else if (e.target.closest('[data-intro]')) {
       s.close();
       openIntro();
+    } else if (e.target.closest('[data-brain]')) {
+      s.close();
+      window.DFBrainSheet?.open({ here: 'contact-sheet' });
     } else if (e.target.closest('[data-backup]')) backUp();
     else if (e.target.closest('[data-restore-backup]')) restoreBackup(() => s.close());
   });
