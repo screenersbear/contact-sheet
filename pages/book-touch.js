@@ -86,8 +86,8 @@ export function addTouch(ed) {
       else ed.startNew();
       return;
     }
-    // The band: the notebooks button shuts the notebook (inside the suite,
-    // back to the shelf); NEW LAYOUT starts a new one.
+    // The way back to the notebooks, in the slim bar under the home page,
+    // shuts the notebook (back to the shelf); NEW LAYOUT starts a new one.
     if (e.target.closest('[data-books]')) {
       location.hash = '#/';
       return;

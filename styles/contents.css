@@ -1,8 +1,10 @@
 /* The home page (round 2, 01-home): a plain paper page that scrolls, the
    band at its top (band.css), then the list: each layout a row 76px high
    with a hairline, a strip of its first slides in a white box, its name
-   (18px), "N slides · date" (14px, quiet) and its ... menu. No bar at the
-   foot: the notebooks button is in the band, and a swipe right shuts it. */
+   (18px), "N slides · date" (14px, quiet) and its ... menu. In the suite, a
+   slim bar at the foot holds the way back to the notebooks
+   (shared/components/way-back.js; 29 Nov, round 2 list/06): the page stops
+   above it. A swipe right still shuts it. */
 .nb-toc {
   position: absolute;
   inset: 0;
@@ -16,6 +18,8 @@
    opened short (components/screen-fit.js adds .fitting, for 1.5 s at most), so
    it never shows high and then drops. */
 @media (display-mode: standalone) { html.fitting .nb-sun { visibility: hidden; } }
+html.df-suite .nb-toc .toc-page { bottom: calc(33px + max(8px, calc(env(safe-area-inset-bottom) - 2px))); padding-bottom: 24px; }
+.nb-toc > .way-back-bar { position: absolute; }
 .toc-page {
   --side: max(16px, calc((100vw - 560px) / 2));
   position: absolute;

@@ -37,6 +37,10 @@
   const EYE_DB = 'starky-moodboards'; // The Eye's photos
   const EYE_STATE = 'dailies_state_v1'; // The Eye's shoots and journal
   const EYE_LAST_BACKUP = 'dailies_last_backup_v1'; // The Eye's "Last backup", so its monthly reminder counts this one
+  // Your own items on the list (pending.js): one list in the suite, in a
+  // backup of all four; a notebook on its own keeps its own, in its backup.
+  const YOURS = 'df-yours';
+  const yoursOf = (app) => `df-yours-${app}`;
 
-  Object.assign(B, { BOOKS, ORDER, DBS, EYE_DB, EYE_STATE, EYE_LAST_BACKUP });
+  Object.assign(B, { BOOKS, ORDER, DBS, EYE_DB, EYE_STATE, EYE_LAST_BACKUP, YOURS, yoursOf });
 })();

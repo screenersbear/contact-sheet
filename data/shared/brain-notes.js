@@ -28,6 +28,16 @@
         { id: 'selects', name: 'Putting off selects', says: 'That you put off asking for selects. Never who, or what you’d say.' },
       ],
     },
+    ref: {
+      name: 'Ref',
+      blurb: 'Your mood boards: how you set them up, the layouts you pick, how you export them.',
+      kinds: [
+        { id: 'boards', name: 'New boards', says: 'The style, page size and cover choice of each board you make, and how many pages. Never its name, who it’s for or its photos.' },
+        { id: 'layouts', name: 'Page layouts', says: 'The layout you pick for a page or a new page, and the page size. Never the board or its photos.' },
+        { id: 'exports', name: 'Exports', says: 'Whether you export a board as images or a PDF, and how many pages. Never the board.' },
+        { id: 'colors', name: 'Notebook color', says: 'The notebook color you pick in Options.' },
+      ],
+    },
   };
 
   const key = (app) => `df-brain-notes-${app}`;

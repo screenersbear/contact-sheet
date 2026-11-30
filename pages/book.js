@@ -11,6 +11,10 @@ import { addTouch } from './book-touch.js';
 
 export function mountBook(view, startMode, onNew) {
   const ed = {  }; // what this screen's parts share (see the files it adds)
+  // In the suite, the way back to the notebooks in a slim bar under the
+  // home page: Layouts has one section, so no section bar (round 2 list/06).
+  // Its [data-books] is book-touch.js's, as the band's button was.
+  const way = window.DF_SUITE && window.DFWayBack ? window.DFWayBack.barHtml() : '';
   Object.assign(ed, { startNew });
   document.body.dataset.route = 'book';
   view.innerHTML = `
@@ -40,6 +44,7 @@ export function mountBook(view, startMode, onNew) {
       </div>
       <div class="nb-toc" hidden>
         <div class="toc-page" data-tocbook data-left></div>
+        ${way}
       </div>
     </div>
     <button type="button" class="nb-sun" aria-label="App options">${ICONS.sun}</button>`;
@@ -146,6 +151,7 @@ export function mountBook(view, startMode, onNew) {
       const show = () => {
         toc.hidden = false;
         root.classList.add('is-reading');
+        if (way) setTimeout(() => window.DFWayBack.showNote('contact-sheet'), 900); // once: the way back is down here now
       };
       if (instant) show();
       else timer = setTimeout(show, wasShut ? OPEN_MS : ZOOM_MS);

@@ -12,7 +12,7 @@
   const D = window.DFData;
   const B = window.DFBackups;
   if (!D || !B || !B.readJson) return;
-  const { BOOKS, DBS, EYE_DB, EYE_STATE, existing, readJson, restoreJson, otherBook, noPart } = B;
+  const { BOOKS, DBS, EYE_DB, EYE_STATE, YOURS, yoursOf, existing, readJson, restoreJson, otherBook, noPart } = B;
   const ls = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
@@ -27,7 +27,7 @@
       return D.zipBackup({
         app: only,
         databases: b.dbs,
-        local: b.local,
+        local: [...b.local, yoursOf(only)],
         extra: b.book ? { book: ls.get(b.book) || '' } : {},
         filename: `${only}-backup-${D.todayStr()}.zip`,
         onProgress,
@@ -42,7 +42,7 @@
       app: 'documenting-fictions',
       kind: 'suite',
       databases: dbs,
-      local: [...(eye ? [EYE_STATE] : []), ...DBS.filter((n) => n.book).map((n) => n.book)],
+      local: [...(eye ? [EYE_STATE] : []), ...DBS.filter((n) => n.book).map((n) => n.book), YOURS],
       filename: `documenting-fictions-backup-${D.todayStr()}.zip`,
       onProgress,
     });
@@ -64,12 +64,18 @@
     const p = JSON.parse(st).presentation;
     if (p && p.color) ls.set('df-app-color', p.color);
   }
+  // Your own items on the list, when the backup has them; otherwise yours
+  // stay as they are.
+  async function putYours(r, key) {
+    const v = await r.local(key);
+    if (v != null) ls.set(key, v);
+  }
 
   // A backup zip back in (its one file, or all the files it was saved as).
   // `only` (an app id): just that notebook's part, from a backup of it or
   // of all four, with the others left as they are. Otherwise a backup of
   // all four: every database it has (each swapped for its part), then the
-  // cover colours and The Eye's shoots and journal.
+  // cover colours, The Eye's shoots and journal, and your own items.
   async function restoreZip(files, onProgress, only) {
     if (only) {
       const b = BOOKS[only];
@@ -77,6 +83,7 @@
       const book = b.book && ((r.extra && r.extra.book) || (await r.local(b.book)));
       if (book) ls.set(b.book, book);
       if (only === 'the-eye') await putEyeState(r);
+      await putYours(r, yoursOf(only));
       return;
     }
     const r = await D.restoreZip(files, { kind: 'suite', databases: [...DBS.map((n) => n.db), EYE_DB], onProgress, check: eyeCheck(false) });
@@ -85,6 +92,7 @@
       if (book) ls.set(n.book, book);
     }
     await putEyeState(r);
+    await putYours(r, YOURS);
   }
 
   // What a picked backup is, read without changing anything: { all: true }

@@ -1,5 +1,5 @@
-// What's waiting in each notebook, for the shelf's floating ! and its
-// preview (round 2, connect/16 and 17): the hand-offs not yet opened or
+// What's waiting in each notebook, for the list (round 2, list/; it was for
+// the shelf's floating !, connect/16 and 17): the hand-offs not yet opened or
 // tucked away (df-links, connect.js), then the notebook's own items. Each
 // notebook writes its own items for itself (Rounds: the day's cards; The
 // Eye: its Today items), with the days each is for, so the shelf knows what
@@ -12,9 +12,11 @@
 
   // ---------- A notebook's own items ----------
   // Kept on this phone, one key per notebook, written only by that notebook:
-  // { at, items: [{ title, line, from, until, params }] }. from and until are
-  // days ('2026-11-15'); without until, an item stays from its day on (a
-  // deadline gone by stays until it's dealt with). params open it there.
+  // { at, items: [{ title, line, from, until, late, set, params }] }. from
+  // and until are days ('2026-11-15'); without until, an item stays from its
+  // day on (a deadline gone by stays until it's dealt with). late is the
+  // deadline it's past and set the day a shoot was set for, so the list can
+  // say how long ago on the day it's read. params open it there.
   const KEY = (app) => `df-waiting-${app}`;
   const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
   const text = (s) => String(s ?? '').trim();
@@ -22,12 +24,15 @@
     if (!x || !text(x.title) || !isDay(x.from)) return null;
     const item = { title: text(x.title), line: text(x.line), from: x.from };
     if (isDay(x.until)) item.until = x.until;
+    if (isDay(x.late)) item.late = x.late;
+    if (isDay(x.set)) item.set = x.set;
     if (x.params && typeof x.params === 'object') item.params = x.params;
     return item;
   }
   function publishWaiting(app, items) {
     const clean = (Array.isArray(items) ? items : []).map(cleanItem).filter(Boolean);
-    try { localStorage.setItem(KEY(app), JSON.stringify({ at: nowIso(), items: clean })); } catch (e) { /* storage full or blocked: the shelf just doesn't know */ }
+    try { localStorage.setItem(KEY(app), JSON.stringify({ at: nowIso(), items: clean })); } catch (e) { /* storage full or blocked: the list just doesn't know */ }
+    window.dispatchEvent(new Event('df-pending'));
     return clean;
   }
   function readOwn(app) {
@@ -40,8 +45,9 @@
   const ownWaiting = (app, today = todayStr()) => readOwn(app).filter((x) => x.from <= today && (!x.until || today <= x.until));
 
   // ---------- Rows for the preview ----------
-  // A hand-off: the two minis with an arrow, what it is, who sent it and
-  // when ("From The Eye, today"). It opens the notebook, where its slip is.
+  // A hand-off: what it is, who sent it and when ("From The Eye, today"). It
+  // opens the notebook on the page its slip is on.
+  const SLIP_AT = { ref: 'boards', 'the-eye': 'overview', 'contact-sheet': 'contents', rounds: 'today' };
   function handoffTitle(l) {
     if (l.type === 'finals') return C.postsTitle(((l.postIds || []).length) || 2, l.title);
     if (l.type === 'new-client') return `${text(l.name) || 'Someone'} said yes`;
@@ -50,9 +56,9 @@
   function handoffRow(l) {
     const when = C.whenWords(l.createdAt);
     const sender = (C.NOTEBOOKS[l.fromApp] || { name: l.fromApp }).name;
-    return { kind: 'handoff', from: l.fromApp, to: l.toApp, title: handoffTitle(l), line: `From ${sender}${when ? `, ${when === 'Today' ? 'today' : when}` : ''}`, params: null };
+    return { kind: 'handoff', from: l.fromApp, to: l.toApp, title: handoffTitle(l), line: `From ${sender}${when ? `, ${when === 'Today' ? 'today' : when}` : ''}`, params: SLIP_AT[l.toApp] ? { at: SLIP_AT[l.toApp] } : null };
   }
-  const ownRow = (app, x) => ({ kind: 'own', from: app, to: app, title: x.title, line: x.line, params: x.params || null });
+  const ownRow = (app, x) => ({ kind: 'own', from: app, to: app, title: x.title, line: x.line, late: x.late, set: x.set, params: x.params || null });
 
   // Everything waiting in a notebook: its hand-offs, newest first, then its
   // own items for today.
@@ -66,8 +72,8 @@
     for (const app of apps) out[app] = await waitingIn(app, today);
     return out;
   }
-  // What the ! says to a screen reader: "Layouts: 2 things waiting".
+  // What the ! said to a screen reader: "Layouts: 2 things waiting".
   const waitingLabel = (name, n) => `${name}: ${n} ${n === 1 ? 'thing' : 'things'} waiting`;
 
-  window.DFWaiting = { publishWaiting, ownWaiting, handoffTitle, handoffRow, waitingIn, waitingAll, waitingLabel };
+  window.DFWaiting = { publishWaiting, ownWaiting, handoffTitle, handoffRow, ownRow, waitingIn, waitingAll, waitingLabel };
 })();

@@ -28,8 +28,6 @@
 /* A ring button (DESIGN.md 8): a 44px target, a 40px ring 1.5px thick. */
 .ring-btn { display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .ring-btn > span { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; }
-/* The notebooks button is the suite's: Layouts on its own has no shelf to go back to. */
-html:not(.df-suite) [data-books] { display: none; }
 
 /* A list's heading on the page: its name in small capitals, a count, an
    action at the right, a navy rule under it. */

@@ -35,6 +35,9 @@
     .filter((l) => Object.keys(match).every((k) => l[k] === match[k]))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
   const getLink = (id) => withLinks((db) => getOne(db, 'links', id));
+  // The list buttons count again after a hand-off is made, opened, tucked
+  // away or dropped (shared/components/pending-sheet.js).
+  const changed = () => window.dispatchEvent(new Event('df-pending'));
   // Saves a link (made or changed), and its pictures with it when given.
   const saveLink = (link, pictures) => withLinks((db) => {
     const now = nowIso();
@@ -42,13 +45,13 @@
     const tx = db.transaction(['links', 'pictures'], 'readwrite');
     tx.objectStore('links').put(l);
     if (pictures) tx.objectStore('pictures').put(pictures, l.id);
-    return finish(tx).then(() => l);
+    return finish(tx).then(() => { changed(); return l; });
   });
   const linkPictures = (id) => withLinks((db) => getOne(db, 'pictures', id));
   const dropLinks = (ids) => withLinks((db) => {
     const tx = db.transaction(['links', 'pictures'], 'readwrite');
     ids.forEach((id) => { tx.objectStore('links').delete(id); tx.objectStore('pictures').delete(id); });
-    return finish(tx);
+    return finish(tx).then(() => { changed(); });
   });
   const pictureUrl = (p) => (p && p.bytes ? URL.createObjectURL(new Blob([p.bytes], { type: p.type || 'image/jpeg' })) : '');
   // A board as one file, for a Ref and a The Eye that don't share a phone's

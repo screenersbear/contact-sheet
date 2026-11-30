@@ -17,6 +17,8 @@ built/shared-data.js smaller
   data/shared/zip-restore.js
   data/shared/links.js
   data/shared/connect.js
+  data/shared/waiting.js
+  data/shared/pending.js
   data/shared/year.js
   data/shared/edge-pull.js
   data/shared/people.js
@@ -28,6 +30,8 @@ built/shared-data.js smaller
   data/shared/backups.js
   components/shared/backup-sheet.js
   components/shared/restore-sheet.js
+  components/shared/pending-sheet.js
+  components/shared/way-back.js
 
 # How it looks, in the order the rules apply.
 built/app.css smaller
@@ -65,6 +69,7 @@ built/app.css smaller
   styles/editor-look.css
   styles/export.css
   styles/posts.css
+  styles/shared/pending.css
 
 # The scripts: app.js and every ES module it imports (and those import), joined
 # by following the imports, so they aren't listed one by one.
