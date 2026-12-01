@@ -8,7 +8,7 @@ import { choiceSheet } from '../components/dialogs.js';
 import { clamp } from '../components/util.js';
 
 export function addFrameActions(ed) {
-  Object.assign(ed, { select, deselect, putPhoto, emptyFrames, addFrame, rotateSel, fitSel, takeOut, deleteSlide, deleteSel, frameMore });
+  Object.assign(ed, { select, deselect, putPhoto, emptyFrames, addFrame, rotateSel, fitSel, deleteSlide, deleteSel, frameMore });
   // ---------- Frame actions ----------
   function select(fid) {
     if (ed.sel !== fid) ed.photoMode = false;
@@ -83,17 +83,6 @@ export function addFrameActions(ed) {
     f.x = Math.round(cx - f.w / 2);
     f.y = Math.round(clamp(cy - f.h / 2, Math.min(0, ed.H() - f.h), Math.max(0, ed.H() - f.h)));
     f.crop = { ...defaultCrop(), rot: f.crop.rot || 0 };
-    ed.render();
-    ed.commit();
-  }
-
-  // The x on a selected photo: the frame stays, the photo goes back to the tray.
-  function takeOut() {
-    const f = ed.selFrame();
-    if (!f || !f.photoId) return;
-    f.photoId = null;
-    f.crop = defaultCrop();
-    ed.photoMode = false;
     ed.render();
     ed.commit();
   }

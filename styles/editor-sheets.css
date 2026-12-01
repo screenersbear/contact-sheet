@@ -79,23 +79,6 @@
 .pick-photo { display: block; width: 100%; padding: 0; border: none; background: var(--line); position: relative; -webkit-touch-callout: none; }
 .pick-photo img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .pick-photo.is-current { outline: 4px solid var(--accent); outline-offset: -4px; }
-.pick-photo.is-picked { outline: 4px solid var(--magenta); outline-offset: -4px; }
-.pick-num {
-  position: absolute;
-  right: 6px;
-  top: 6px;
-  min-width: 26px;
-  height: 26px;
-  border-radius: 13px;
-  background: var(--magenta);
-  color: #fff;
-  font-family: var(--font-title);
-  font-size: 14px;
-  display: none;
-  align-items: center;
-  justify-content: center;
-}
-.pick-photo.is-picked .pick-num { display: flex; }
 
 .slide-list { list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-direction: column; gap: 8px; }
 .slide-row { display: flex; align-items: center; gap: 10px; border: 3px solid var(--ink); padding: 6px; }

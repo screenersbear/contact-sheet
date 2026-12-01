@@ -1,10 +1,11 @@
 // Fingers on the strip: tap, pan, pinch, and holding a photo to drag it
 // onto another frame (they swap).
-import { MIN_FRAME } from '../data/formats.js';
 import { defaultCrop } from '../data/templates.js';
 import { placement, clampedCrop } from '../components/placement.js';
-import { snapTargets, nearest } from '../components/snapping.js';
+import { snapTargets } from '../components/snapping.js';
+import { movedBox } from '../components/box-move.js';
 import { resizeRoom } from '../data/spreads.js';
+import { slideH } from '../data/formats.js';
 import { clamp } from '../components/util.js';
 import { SNAP_PX } from './editor-sizes.js';
 
@@ -25,7 +26,7 @@ export function addGestures(ed) {
 
   function startLift() {
     holdTimer = 0;
-    if (!ed.g || ed.g.moved || pts.size !== 1 || (ed.g.type !== 'pan' && ed.g.type !== 'photo')) return;
+    if (!ed.g || ed.g.moved || pts.size !== 1 || (ed.g.type !== 'pan' && ed.g.type !== 'photo' && ed.g.type !== 'move')) return;
     const id = ed.g.type === 'pan' ? ed.g.frameId : ed.g.id;
     const f = id && ed.frameById(id);
     if (!f || !f.photoId) return;
@@ -79,7 +80,7 @@ export function addGestures(ed) {
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     const d0 = Math.hypot(a.x - b.x, a.y - b.y) || 1;
     const f = ed.g && ed.g.id && ed.frameById(ed.g.id);
-    if (f && f.photoId && ed.sel === f.id && (ed.g.type === 'photo' || ed.g.type === 'resize')) {
+    if (f && f.photoId && ed.sel === f.id && (ed.g.type === 'photo' || ed.g.type === 'move')) {
       if (ed.g.start) Object.assign(f, ed.g.start);
       ed.placeFrame(f);
       ed.placeSel();
@@ -124,43 +125,15 @@ export function addGestures(ed) {
     if (ed.photoMode) ed.zoomInput.value = String(zoom);
   }
 
-  function resizeFrame(f, dxu, dyu, noSnap) {
+  // A box moves with the finger; its size stays (Starky, 1 Dec).
+  function moveFrame(f, dxu, dyu, noSnap) {
     const s = ed.g.start;
-    const h = ed.g.h;
-    const tol = SNAP_PX / ed.z;
-    let l = s.x;
-    let r = s.x + s.w;
-    let t = s.y;
-    let b = s.y + s.h;
-    let gx = null;
-    let gy = null;
-    const snap = (v, list) => {
-      const n = noSnap ? null : nearest([v], list, tol);
-      return n ? [v + n.d, n.line] : [v, null];
-    };
-    if (h.includes('w')) [l, gx] = snap(s.x + dxu, ed.g.targets.xs);
-    if (h.includes('e')) [r, gx] = snap(s.x + s.w + dxu, ed.g.targets.xs);
-    // The edges of the open spread (a Story's own edges) are as far as a frame can go.
-    const [lo, hi2] = resizeRoom(ed.p, ed.spread, s.x);
-    if (l < lo) [l, gx] = [lo, null];
-    if (r > hi2) [r, gx] = [hi2, null];
-    if (h.includes('n')) [t, gy] = snap(s.y + dyu, ed.g.targets.ys);
-    if (h.includes('s')) [b, gy] = snap(s.y + s.h + dyu, ed.g.targets.ys);
-    if (r - l < MIN_FRAME) {
-      if (h.includes('w')) l = r - MIN_FRAME;
-      else r = l + MIN_FRAME;
-      gx = null;
-    }
-    if (b - t < MIN_FRAME) {
-      if (h.includes('n')) t = b - MIN_FRAME;
-      else b = t + MIN_FRAME;
-      gy = null;
-    }
-    f.x = Math.round(l);
-    f.y = Math.round(t);
-    f.w = Math.round(r - l);
-    f.h = Math.round(b - t);
-    ed.showGuides(gx, gy);
+    const { xs, ys } = ed.g.targets;
+    const room = resizeRoom(ed.p, ed.spread, s.x);
+    const m = movedBox(s, dxu, dyu, { xs, ys, tol: SNAP_PX / ed.z, room, H: slideH(ed.p), noSnap });
+    f.x = m.x;
+    f.y = m.y;
+    ed.showGuides(m.gx, m.gy);
   }
 
   function panPhoto(f, dxu, dyu) {
@@ -199,19 +172,18 @@ export function addGestures(ed) {
     }
     if (pts.size > 2) return;
     const base = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, mouse: e.pointerType === 'mouse' };
-    const handle = e.target.closest('[data-h]');
     const frEl = e.target.closest('.fr');
-    const f = handle ? ed.selFrame() : frEl && ed.frameById(frEl.dataset.id);
-    if (handle && f) {
-      ed.g = { ...base, type: 'resize', id: f.id, h: handle.dataset.h, start: { x: f.x, y: f.y, w: f.w, h: f.h }, targets: snapTargets(ed.p, f.id) };
-      return;
-    }
-    // Frames stay where the layout put them. Dragging the selected frame
-    // moves its photo inside it; dragging anything else scrolls the strip,
-    // so looking around never knocks a photo out of place. A tap selects.
+    const f = frEl && ed.frameById(frEl.dataset.id);
+    // Dragging the picked box moves it (its size stays); in Adjust, it moves
+    // the photo inside instead. Dragging anything else scrolls the strip,
+    // so looking around never knocks a box out of place. A tap picks.
     // Holding still on any photo lifts it, to drop on another frame.
     stopHold();
     if (f && f.photoId) holdTimer = setTimeout(startLift, HOLD_MS);
+    if (f && ed.sel === f.id && !(ed.photoMode && f.photoId)) {
+      ed.g = { ...base, type: 'move', id: f.id, wasSel: true, start: { x: f.x, y: f.y, w: f.w, h: f.h }, targets: snapTargets(ed.p, f.id) };
+      return;
+    }
     if (f && ed.sel === f.id && f.photoId) {
       const pl = placement(f, ed.photos[f.photoId]);
       ed.g = { ...base, type: 'photo', id: f.id, wasSel: true, crop0: { ...f.crop, cx: pl.cx, cy: pl.cy } };
@@ -255,7 +227,7 @@ export function addGestures(ed) {
     }
     const f = ed.frameById(ed.g.id);
     if (!f) return;
-    if (ed.g.type === 'resize') resizeFrame(f, dx / ed.z, dy / ed.z, e.altKey);
+    if (ed.g.type === 'move') moveFrame(f, dx / ed.z, dy / ed.z, e.altKey);
     else if (ed.g.type === 'photo') panPhoto(f, dx / ed.z, dy / ed.z);
     ed.placeFrame(f);
     ed.placeSel();

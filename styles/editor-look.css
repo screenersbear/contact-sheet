@@ -2,10 +2,9 @@
    band, the whole screen for the slides. A slim line at the top (LAYOUTS
    and which slides show) over a 2px rule in the notebook's colour; the
    slides on paper with a soft shadow, labelled SLIDE 1, SLIDE 2 above; the
-   name, the spread dots and ADD A SLIDE under them; the tray with + PHOTOS,
+   name and the spread dots in one line under them (ADD A SLIDE is in SLIDES); the tray with + PHOTOS,
    ticks on used shots and a play mark on videos; every tool named under its
-   icon. A picked box has a ring in the notebook's colour, round handles and
-   an x above its corner. The last layer for the editor, after every older one. */
+   icon. A picked box has a ring in the notebook's colour. The last layer for the editor, after every older one. */
 .editor { background: var(--paper); }
 .ed-line {
   flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; height: 26px; margin: 0; padding: 11px 16px 0;
@@ -29,19 +28,17 @@
 .fr-empty .fr-plus { display: none; }
 .fr-hint { font: 400 11px/14px var(--ui); letter-spacing: 0; text-transform: none; }
 
-/* Under the slides: the name (tap to rename), the dots, Add a slide. */
-.ed-under { position: absolute; z-index: 3; left: 16px; right: 16px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+/* Under the slides, on one line so the slides get the height (Starky, 1 Dec):
+   the name (tap to rename) and the dots. */
+.ed-under { position: absolute; z-index: 3; left: 16px; right: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; pointer-events: none; }
 .ed-under > button { pointer-events: auto; touch-action: manipulation; }
-.ed-name-btn { max-width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--text); font: 300 20px/24px var(--ui); letter-spacing: 0; text-transform: none; }
+.ed-name-btn { min-width: 0; max-width: 80%; padding: 10px 6px; border: 0; border-radius: 8px; background: none; color: var(--text); font: 300 17px/24px var(--ui); letter-spacing: 0; text-transform: none; }
 .ed-name-btn span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ed-under.is-over .ed-name-btn { background: var(--paper); }
-.ed-dots { display: flex; gap: 6px; margin-top: 14px; }
+.ed-dots { flex: none; display: flex; gap: 6px; }
 .ed-dots:empty { display: none; }
 .ed-dots i { width: 6px; height: 6px; border-radius: 3px; background: #D6DADD; }
 .ed-dots i.on { width: 18px; background: var(--text); }
-.ed-add { display: inline-flex; align-items: center; gap: 6px; height: 44px; margin-top: 16px; padding: 0 8px; border: 0; background: none; font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--band-on-paper, var(--ink)); }
-.ed-add svg { width: 14px; height: 14px; stroke-width: 2.4; }
-.ed-add[hidden] { display: none; }
 
 /* The tray: + PHOTOS ringed in the notebook's colour, the shots 52px. */
 .tray { gap: 6px; margin: 0; padding: 10px 16px 12px; border-top: 1px solid #E1E1DC; background: var(--paper); }
@@ -66,18 +63,7 @@
 .ed-tools .tool:disabled { opacity: .35; }
 .ed-tools .tool.is-on::before { top: -4px; left: 25%; right: 25%; height: 2px; background: var(--ink); }
 
-/* A picked box: a 2px ring in the notebook's colour, round handles on its
-   edges, and the x that takes its photo out above the corner. */
+/* A picked box: a 2px ring in the notebook's colour (no handles: a box
+   moves but keeps its size, 1 Dec). Empty this box is in Swap. */
 .sel { outline: 0; box-shadow: 0 0 0 2px var(--ink); }
 .sel.is-photo { box-shadow: none; outline: 2px dashed var(--ink); outline-offset: 0; }
-.handle { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #FFFFFF; box-shadow: inset 0 0 0 2px var(--ink); }
-.h-nw { left: -5px; top: -5px; }
-.h-n { left: calc(50% - 5px); top: -5px; }
-.h-ne { right: -5px; top: -5px; }
-.h-e { right: -5px; top: calc(50% - 5px); }
-.h-se { right: -5px; bottom: -5px; }
-.h-s { left: calc(50% - 5px); bottom: -5px; }
-.h-sw { left: -5px; bottom: -5px; }
-.h-w { left: -5px; top: calc(50% - 5px); }
-.sel-x { top: -28px; width: 28px; height: 28px; border: 0; background: var(--ink); color: var(--on-ink); box-shadow: none; }
-.sel-x svg { width: 12px; height: 12px; stroke-width: 2.6; }

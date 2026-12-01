@@ -10,7 +10,6 @@ import { openSheet } from '../components/sheet.js';
 import { choiceSheet } from '../components/dialogs.js';
 import { toast } from '../components/toast.js';
 import { ICONS } from '../components/icons.js';
-import { esc } from '../components/util.js';
 
 export function addPhotosInOut(ed) {
   Object.assign(ed, { importInto, addPhotos, openSwap, trayTap });
@@ -93,7 +92,7 @@ export function addPhotosInOut(ed) {
     for (const pid of list) {
       const ph = ed.photos[pid];
       const i = tall.indexOf(Math.min(...tall));
-      cols[i].push(`<button type="button" class="pick-photo${pid === current ? ' is-current' : ''}" data-pid="${pid}" style="aspect-ratio:${ph.width || 1} / ${ph.height || 1}"><img src="${ed.thumbOf(pid)}" alt="" draggable="false" />${ph.kind === 'video' ? `<span class="tray-vid">${ICONS.play}</span>` : ''}<span class="pick-num"></span></button>`);
+      cols[i].push(`<button type="button" class="pick-photo${pid === current ? ' is-current' : ''}" data-pid="${pid}" style="aspect-ratio:${ph.width || 1} / ${ph.height || 1}"><img src="${ed.thumbOf(pid)}" alt="" draggable="false" />${ph.kind === 'video' ? `<span class="tray-vid">${ICONS.play}</span>` : ''}</button>`);
       tall[i] += (ph.height || 1) / (ph.width || 1);
     }
     return `<div class="pick-grid">${cols.map((c) => `<div class="pick-col">${c.join('')}</div>`).join('')}</div>`;
@@ -103,100 +102,48 @@ export function addPhotosInOut(ed) {
     const f = ed.frameById(fid);
     if (!f) return;
     const targets = slideTargets(f);
-    const max = targets.length;
-    const many = max > 1;
     const list = ed.p.photoIds.filter((pid) => ed.photos[pid]);
-    // Nothing in the draft to choose from yet: go straight to the camera roll.
-    if (!list.length) {
-      pickFiles({ multiple: many }).then((files) => files.length && importInto(files, targets));
+    // An empty box goes straight to the phone's photos (Starky, 1 Dec), and
+    // fills the other empty boxes on its slide too; photos already in the
+    // draft go in from the tray. A box with a photo gets the swap sheet.
+    if (!list.length || !f.photoId) {
+      pickFiles({ multiple: targets.length > 1 }).then((files) => files.length && importInto(files, targets));
       return;
     }
     const s = openSheet({
-      title: f.photoId ? 'Swap photo' : many ? 'Add photos' : 'Add a photo',
-      className: many ? 'has-footer' : '',
+      title: 'Swap photo',
       body: `
-        ${many ? `<p class="sheet-message">Pick up to ${max}, one for each empty box on this ${esc(pageWord(ed.p))}.</p>` : ''}
         ${pickColumns(list, f.photoId)}
-        ${many
-          ? `<div class="sheet-footer"><div class="button-stack">
-              <button type="button" class="small-btn primary" data-place disabled>Place photos</button>
-              <button type="button" class="small-btn secondary" data-new>+ From camera roll</button>
-            </div></div>`
-          : `<div class="button-stack">
-              <button type="button" class="small-btn primary" data-new>+ From camera roll</button>
-              ${f.photoId ? '<button type="button" class="small-btn secondary" data-empty>Empty this box</button>' : ''}
-            </div>`}`,
+        <div class="button-stack">
+          <button type="button" class="small-btn primary" data-new>+ From camera roll</button>
+          <button type="button" class="small-btn secondary" data-empty>Empty this box</button>
+        </div>`,
     });
-    const picked = [];
-    const placeBtn = s.body.querySelector('[data-place]');
-    function mark() {
-      s.body.querySelectorAll('[data-pid]').forEach((b) => {
-        const n = picked.indexOf(b.dataset.pid);
-        b.classList.toggle('is-picked', n >= 0);
-        b.querySelector('.pick-num').textContent = n >= 0 ? String(n + 1) : '';
-      });
-      placeBtn.disabled = !picked.length;
-      placeBtn.textContent = picked.length ? `Place ${picked.length} photo${picked.length === 1 ? '' : 's'}` : 'Place photos';
-    }
-    // Put the picked photos in, in the order they were tapped.
-    function place() {
-      picked.forEach((pid, i) => {
-        const fr = ed.frameById(targets[i]);
-        if (fr) ed.putPhoto(fr, pid);
-      });
-    }
     s.body.querySelectorAll('[data-pid]').forEach((b) =>
       b.addEventListener('click', () => {
-        const pid = b.dataset.pid;
-        if (!many) {
-          const fr = ed.frameById(fid);
-          if (fr) ed.putPhoto(fr, pid);
-          s.close();
-          ed.render();
-          ed.commit();
-          return;
-        }
-        const n = picked.indexOf(pid);
-        if (n >= 0) picked.splice(n, 1);
-        else if (picked.length < max) picked.push(pid);
-        mark();
+        const fr = ed.frameById(fid);
+        if (fr) ed.putPhoto(fr, b.dataset.pid);
+        s.close();
+        ed.render();
+        ed.commit();
       })
     );
-    if (placeBtn) {
-      placeBtn.addEventListener('click', () => {
-        place();
-        s.close();
-        ed.render();
-        ed.commit();
-      });
-    }
     s.body.querySelector('[data-new]').addEventListener('click', async () => {
-      // Photos already picked here go in first; the camera roll fills the rest.
-      place();
-      const left = targets.slice(picked.length);
       s.close();
-      if (picked.length) {
-        ed.render();
-        ed.commit();
-      }
-      if (!left.length) return;
-      const files = await pickFiles({ multiple: left.length > 1 });
-      if (files.length) await importInto(files, left);
+      const files = await pickFiles({ multiple: false });
+      if (files.length) await importInto(files, targets);
     });
-    const emptyBtn = s.body.querySelector('[data-empty]');
-    if (emptyBtn) {
-      emptyBtn.addEventListener('click', () => {
-        const fr = ed.frameById(fid);
-        if (fr) {
-          fr.photoId = null;
-          fr.crop = defaultCrop();
-        }
-        ed.photoMode = false;
-        s.close();
-        ed.render();
-        ed.commit();
-      });
-    }
+    s.body.querySelector('[data-empty]').addEventListener('click', () => {
+      const fr = ed.frameById(fid);
+      if (fr) {
+        fr.photoId = null;
+        fr.crop = defaultCrop();
+      }
+      ed.photoMode = false;
+      s.close();
+      ed.render();
+      ed.commit();
+    });
   }
 
   function trayTap(pid) {

@@ -1,13 +1,13 @@
 // The editor's zoom and layout: how big the notebook is, where its pages sit,
-// and going from one spread to the next (the pages slide, no page turn).
-import { SLIDE_W, MAX_SLIDES, pageWord } from '../data/formats.js';
+// and going from one spread to the next (no page turn or slide: it just changes).
+import { SLIDE_W, pageWord } from '../data/formats.js';
 import { spreadOf, spreadCount } from '../data/spreads.js';
 import { clamp } from '../components/util.js';
 import { OUT, RIM, GAP, PEEK, bookSize, bookLeft } from '../components/frame.js';
 import { ROOM, lineH } from './editor-sizes.js';
 
 export function addLayout(ed) {
-  Object.assign(ed, { wsSize, fitZ, layout, placeBook, placeWhere, setZoom, visibleSlide, pageX, scrollToX, showSlide, fitTo, fitIfNeeded, flipTo, turnPage, toUnits });
+  Object.assign(ed, { startMode, wsSize, fitZ, layout, placeBook, placeWhere, setZoom, visibleSlide, pageX, scrollToX, showSlide, fitTo, fitIfNeeded, flipTo, turnPage, toUnits });
   // ---------- Zoom and layout ----------
   function wsSize() {
     return { w: ed.ws.clientWidth || 360, h: ed.ws.clientHeight || 480 };
@@ -19,15 +19,22 @@ export function addLayout(ed) {
     const { h } = wsSize();
     const g = sizes();
     const room = (mode === 'all' ? g.both : g.one) - RIM - GAP;
-    // Room above for the labels, and below for the name, dots and Add a slide.
+    // Room above for the labels, and below for the name and dots.
     return Math.max(0.02, Math.min(room / SLIDE_W, (h - ROOM - (ed.nameEl.offsetHeight || 110)) / ed.H()));
   }
   // One notebook page, from the spine out.
   function pageW() {
     const g = sizes();
     if (ed.zoomFit === 'all') return g.both;
-    if (ed.zoomFit === 'one') return g.one;
+    // A page at a time on a phone: wide enough that the slide sits in the
+    // middle of the screen, whatever its shape.
+    if (ed.zoomFit === 'one') return g.two ? g.one : (wsSize().w + SLIDE_W * ed.z) / 2;
     return Math.max(SLIDE_W * ed.z + RIM + GAP, g.both);
+  }
+  // A phone opens on one slide as big as it goes (Starky, 1 Dec: the photo
+  // fills as much of the screen as it can); a wide screen shows two.
+  function startMode() {
+    return sizes().two ? 'all' : 'one';
   }
   const minZ = () => fitZ('all') * 0.85; ed.minZ = minZ;
   const maxZ = () => fitZ('one') * 4; ed.maxZ = maxZ;
@@ -44,7 +51,7 @@ export function addLayout(ed) {
     ed.pageLeft = ed.bookX + pw - sw; // the two pages meet at the spine
     ed.margX = ed.pageLeft - ed.spread * both;
     // The photos sit in the middle, with room above for their labels and
-    // below for the name, the dots and Add a slide.
+    // below for the name and the dots.
     const room = Math.max(ROOM, (h - sh - (ed.nameEl.offsetHeight || 110)) / 2);
     ed.margY = Math.max(lineH(), Math.round(room));
     ed.inner.style.width = `${2 * pw + 2 * ed.bookX}px`;
@@ -64,7 +71,6 @@ export function addLayout(ed) {
     // Everything below the photos stays inside the notebook's edges.
     ed.editorEl.style.setProperty('--ed-in', `${2 * pw + 2 * OUT <= w + 1 ? ed.bookX + RIM + GAP : PEEK}px`);
     placeBook();
-    placeAdd();
     placeName();
     placeWhere();
   }
@@ -75,7 +81,7 @@ export function addLayout(ed) {
     ed.nbEl.style.transform = t;
   }
 
-  // The layout's name, the spread dots and Add a slide sit just under the
+  // The layout's name and the spread dots sit just under the
   // photos (round 2, 04-editor), kept above the tray.
   function placeName() {
     const { h } = wsSize();
@@ -84,11 +90,6 @@ export function addLayout(ed) {
     ed.nameEl.style.top = `${top}px`;
     // Zoomed in, the photos reach behind it and it needs a backing.
     ed.nameEl.classList.toggle('is-over', ed.ws.offsetTop + under > top);
-  }
-
-  // Add a slide goes once there are as many as there can be.
-  function placeAdd() {
-    ed.addBtn.hidden = ed.p.slides >= MAX_SLIDES;
   }
 
   // Which slides are showing, on the slim line at the top ("Slides 1 and 2
@@ -179,8 +180,6 @@ export function addLayout(ed) {
   }
 
   // ---------- Going to another spread ----------
-  // No page turn: the pages slide away and the next ones slide in from the
-  // side they are on.
   function flipTo(s, page = s * 2) {
     if (ed.flipping || ed.destroyed) return;
     s = clamp(s, 0, spreadCount(ed.p) - 1);
@@ -194,36 +193,12 @@ export function addLayout(ed) {
     ed.renderTools();
     ed.renderAdjust();
     const land = (k) => (ed.zoomFit === 'one' ? pageX(k) : ed.zoomFit === 'all' ? 0 : ed.ws.scrollLeft);
-    const dir = s > ed.spread ? 1 : -1;
-    const swap = () => {
-      ed.spread = s;
-      ed.renderStrip();
-      ed.ws.scrollLeft = land(page);
-    };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      swap();
-      ed.flipping = false;
-      return;
-    }
-    const shift = Math.round(Math.min(wsSize().w, 480) * 0.3);
-    const ease = 'cubic-bezier(.3, .6, .3, 1)';
-    ed.inner.style.transition = `transform 130ms ${ease}, opacity 130ms linear`;
-    ed.inner.style.transform = `translateX(${-dir * shift}px)`;
-    ed.inner.style.opacity = '0';
-    setTimeout(() => {
-      if (ed.destroyed) return;
-      swap();
-      ed.inner.style.transition = 'none';
-      ed.inner.style.transform = `translateX(${dir * shift}px)`;
-      void ed.inner.offsetWidth;
-      ed.inner.style.transition = `transform 240ms ${ease}, opacity 180ms linear`;
-      ed.inner.style.transform = '';
-      ed.inner.style.opacity = '';
-      setTimeout(() => {
-        ed.inner.style.transition = '';
-        ed.flipping = false;
-      }, 250);
-    }, 130);
+    // No page-turn effect of any kind (Starky, 1 Dec): the next pages are
+    // simply there.
+    ed.spread = s;
+    ed.renderStrip();
+    ed.ws.scrollLeft = land(page);
+    ed.flipping = false;
   }
 
   // One page on, or back: across the spread, or over to the next one.

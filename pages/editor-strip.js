@@ -10,7 +10,7 @@ import { esc } from '../components/util.js';
 import { lineH } from './editor-sizes.js';
 
 export function addStrip(ed) {
-  Object.assign(ed, { dropVideo, placeFrame, placeSel, placeX, showGuides, showFrameGuides, renderStrip, renderTop, render });
+  Object.assign(ed, { dropVideo, placeFrame, placeSel, showGuides, showFrameGuides, renderStrip, renderTop, render });
   // ---------- Strip rendering ----------
   const frameEls = new Map(); ed.frameEls = frameEls;
 
@@ -159,22 +159,6 @@ export function addStrip(ed) {
     ed.selEl.style.width = `${f.w * ed.z}px`;
     ed.selEl.style.height = `${f.h * ed.z}px`;
     ed.selEl.classList.toggle('is-photo', ed.photoMode);
-    ed.selEl.classList.toggle('has-photo', !!f.photoId);
-    ed.selEl.classList.toggle('is-small', f.w * ed.z < 70 || f.h * ed.z < 70);
-    placeX();
-  }
-
-  // The x sits on the frame's top-right corner, but slides along the top edge
-  // to stay on screen when a wide frame runs past the right side.
-  function placeX() {
-    const f = ed.selFrame();
-    const x = ed.selEl.querySelector('.sel-x');
-    if (!f || !x) return;
-    const left = ed.margX + f.x * ed.z;
-    const right = left + f.w * ed.z;
-    const edge = ed.ws.scrollLeft + ed.ws.clientWidth - 20;
-    const over = Math.max(0, Math.min(right - edge, f.w * ed.z - 30));
-    x.style.right = `${-13 + over}px`;
   }
 
   function showGuides(gx, gy) {

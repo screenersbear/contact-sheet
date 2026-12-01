@@ -1,6 +1,6 @@
 // Layouts for one slide: the sheet of drawings to pick from, and putting
 // the chosen one on the slide.
-import { SLIDE_W, MAX_SLIDES, slideH, isStory, isPrint, pageWord } from '../data/formats.js';
+import { SLIDE_W, slideH, isStory, isPrint, pageWord } from '../data/formats.js';
 import { insertSlide } from '../data/slides.js';
 import { templateFromProject } from '../data/templates.js';
 import { SLIDE_LAYOUTS, layoutRects, applySlideLayout, layoutOfSlide, framesWithinSlide } from '../data/slide-layouts.js';
@@ -12,7 +12,7 @@ import { esc } from '../components/util.js';
 import { gridLine, tell } from '../data/brain-lines.js';
 
 export function addSlideLayouts(ed) {
-  Object.assign(ed, { pickLayout, addSlideWith, addSlide, layoutThisSlide, topMore, rename, leave });
+  Object.assign(ed, { pickLayout, addSlideWith, layoutThisSlide, topMore, rename, leave });
   // ---------- Layouts for one slide ----------
 
   // A drawing of what `layout` would make on slide k of q.
@@ -62,19 +62,6 @@ export function addSlideLayouts(ed) {
     ed.apply(applySlideLayout(ed.p, ed.p.slides - 1, layout));
   }
 
-  async function addSlide() {
-    if (ed.p.slides >= MAX_SLIDES) return;
-    const layout = await pickLayout(null);
-    if (!layout || ed.destroyed || ed.p.slides >= MAX_SLIDES) return;
-    addSlideWith(layout);
-    ed.sel = null;
-    ed.photoMode = false;
-    ed.fitIfNeeded();
-    ed.render();
-    ed.showSlide(ed.p.slides - 1);
-    ed.commit();
-    tell(gridLine({ name: layout.name, ratio: ed.p.ratio, added: true }));
-  }
 
   // The Grid button: a new grid of boxes for the slide on screen.
   async function layoutThisSlide() {

@@ -21,7 +21,6 @@ export function addButtons(ed) {
         ed.saveSoon.flush();
         openExport(ed.p, ed.photos);
       } else if (a === 'add-frame') ed.addFrame();
-      else if (a === 'add-slide') ed.addSlide();
       else if (a === 'slides') ed.openSlides();
       else if (a === 'layout') ed.layoutThisSlide();
       else if (a === 'adjust') {
@@ -40,7 +39,6 @@ export function addButtons(ed) {
       else if (a === 'frame-more') ed.frameMore();
       else if (a === 'delete') ed.deleteSel();
       else if (a === 'add-photos') ed.addPhotos();
-      else if (a === 'take-out') ed.takeOut();
       else if (a === 'del-slide') ed.deleteSlide(Number(b.dataset.k));
       return;
     }

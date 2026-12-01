@@ -79,7 +79,6 @@ export function addDragEnd(ed) {
     }
     if (e.type !== 'pointerup') return;
     // A tap: on the grey it deselects, on a frame it selects that frame.
-    if (was.type === 'resize') return;
     const hit = ed.toUnits(e.clientX, e.clientY);
     ed.touched = clamp(Math.floor(hit.x / SLIDE_W), ed.firstPage(), ed.lastPage());
     const id = was.type === 'pan' ? was.frameId : was.id;
