@@ -4,7 +4,7 @@
 // and a single (which finals go where: DFConnect.pickPosts), each with a
 // caption from the shoot. Nothing is ever posted: they wait in the list.
 // The Eye's finals are only read, from its storage on this phone.
-import { saveProject, photosForProject } from './db.js';
+import { saveProject, photosForProject, listProjects, deleteProject } from './db.js';
 import { importFiles } from './photos.js';
 import { stripLayout } from './templates.js';
 import { previewCanvas } from '../components/render.js';
@@ -89,6 +89,8 @@ async function makePost(link, finals, picks, kind) {
 // Makes the posts for one link; gives their ids. A link already done, or
 // with no finals left to read, makes none.
 async function postsFor(link) {
+  // Layouts shut while it was making them leaves a post or two half made: those go first.
+  for (const p of await listProjects()) if (p.fromEye === link.id) await deleteProject(p.id);
   const finals = await eyeFinals(link.fromId);
   const { carousel, single } = C().pickPosts(finals.length);
   // The single first, so the carousel sits above it in the list (newest first).

@@ -56,13 +56,19 @@ function done(req) {
   });
 }
 
+// Anything that hears of a save (sync, data/sync.js, sends it on). Writes made
+// by sync itself are quiet, so taking changes in doesn't send them back.
+const savedWatchers = [];
+export const onSaved = (fn) => { savedWatchers.push(fn); };
+let quiet = false;
+
 async function tx(stores, mode, fn) {
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const t = db.transaction(stores, mode);
     let result;
     Promise.resolve(fn(t)).then((r) => (result = r), reject);
-    t.oncomplete = () => resolve(result);
+    t.oncomplete = () => { resolve(result); if (mode === 'readwrite' && !quiet && !stores.includes('meta')) savedWatchers.forEach((f) => f()); };
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error || new Error('Storage was interrupted'));
   });
@@ -198,6 +204,36 @@ export async function saveTemplates(list) {
 }
 
 export const deleteTemplate = (id) => tx(['templates'], 'readwrite', (t) => t.objectStore('templates').delete(id));
+
+// ---------- Sync (data/sync.js) ----------
+
+// Every draft and photo record, to compare with the synced copy.
+export async function listForSync() {
+  return { projects: await getAll('projects'), photos: await getAll('photos') };
+}
+// The photos whose editing picture is here, and one of those as bytes.
+export async function previewIds() {
+  return (await getAll('photos')).filter((ph) => ph.preview).map((ph) => ph.id);
+}
+export async function getPreviewBytes(id) {
+  const ph = await getPhoto(id);
+  return ph && ph.preview ? new Uint8Array(await ph.preview.arrayBuffer()) : null;
+}
+// Writes made by sync: the other side's changes in one go, or one photo come in.
+async function quietly(stores, fn) {
+  quiet = true;
+  try { await tx(stores, 'readwrite', fn); } finally { quiet = false; }
+}
+export async function applySynced({ put, gone }) {
+  await quietly(['projects', 'photos'], (t) => {
+    for (const s of ['projects', 'photos']) {
+      put[s].forEach((r) => t.objectStore(s).put(r));
+      gone[s].forEach((id) => t.objectStore(s).delete(id));
+    }
+  });
+  if (put.projects.length || gone.projects.length) projectsChanged();
+}
+export const keepFetched = (rec) => quietly(['photos'], (t) => t.objectStore('photos').put(rec));
 
 // ---------- Settings ----------
 

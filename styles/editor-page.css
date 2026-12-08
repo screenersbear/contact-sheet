@@ -125,7 +125,7 @@ body[data-route="edit"] { background: var(--paper); }
 .pdfv-mark.is-blurry { outline-color: var(--danger); }
 .pdfv-mark.is-flash { animation: pdfv-flash 0.5s ease 3; }
 @keyframes pdfv-flash { 50% { opacity: 0; } }
-.pdfv-foot { flex-shrink: 0; padding: 8px 16px calc(var(--sa-b) + 10px); background: var(--surface); }
+.pdfv-foot { flex-shrink: 0; padding: 8px 16px max(11px, calc(var(--sa-b) - 13px)); /* the section bar's foot (DESIGN.md 9.4) */ background: var(--surface); }
 .pdfv-row { display: flex; align-items: center; gap: 8px; }
 .pdfv-count { flex: 1; font-size: 15px; color: var(--text); }
 .pdfv-thumb { width: 48px; height: 48px; flex-shrink: 0; object-fit: cover; }

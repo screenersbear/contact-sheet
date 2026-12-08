@@ -29,6 +29,11 @@ built/shared-data.js smaller
   data/shared/backup-json.js
   data/shared/backups.js
   data/shared/brain-notes.js
+  data/shared/sync-merge.js
+  data/shared/sync-github.js
+  data/shared/sync-key.js
+  data/shared/sync-run.js
+  data/shared/sync-photos.js
   components/shared/backup-sheet.js
   components/shared/restore-sheet.js
   components/shared/brain-sheet.js
@@ -72,7 +77,11 @@ built/app.css smaller
   styles/editor-look.css
   styles/export.css
   styles/posts.css
+  styles/section-bar.css
+  styles/incoming.css
   styles/shared/pending.css
+  styles/shared/desktop.css
+  styles/desktop.css
 
 # The scripts: app.js and every ES module it imports (and those import), joined
 # by following the imports, so they aren't listed one by one.

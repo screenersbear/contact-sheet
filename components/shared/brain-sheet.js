@@ -75,5 +75,17 @@
     return s;
   }
 
-  window.DFBrainSheet = { open, when };
+  // A link that opens a notebook on For the brain (?for=brain: the Mac app's documentingfictions://<notebook>/brain,
+  // App Hub's GO TO APP). The notebook is the folder the page is in. Inside the suite, ../suite.js has already taken
+  // the link off the address and keeps it (DF_SUITE.get); the sheet opens once the notebook has drawn itself.
+  function fromLink(want, path) {
+    if (want !== 'brain') return null;
+    const here = Object.keys(N.BOOKS).find((id) => String(path).includes(`/${id}/`));
+    return here ? open({ here }) : null;
+  }
+  const asked = window.DF_SUITE ? window.DF_SUITE.get('for') : new URLSearchParams(window.location.search).get('for');
+  const path = window.location.pathname;
+  if (asked) window.addEventListener('load', () => setTimeout(() => fromLink(asked, path), 600));
+
+  window.DFBrainSheet = { open, when, fromLink };
 })();

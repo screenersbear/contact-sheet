@@ -1,0 +1,14 @@
+/* INCOMING (6 Dec): each hand-off from The Eye as a group: the From tag
+   and when, the shoot's name (22px, as written), "6 finals · 2 posts", its
+   posts as the list's rows, and LOOK THEM OVER. Nothing yet: the section's
+   mark, big, with one line under it. (pages/incoming.js draws it.) */
+.in-group { padding: 4px 0 20px; border-bottom: 1px solid var(--text); }
+.in-group + .in-group { padding-top: 20px; }
+.in-title { margin: 12px 0 0; font: 300 22px/28px var(--ui); color: var(--text); text-transform: none; letter-spacing: 0; }
+.in-line { margin: 2px 0 6px; font: 500 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); font-variant-numeric: tabular-nums; }
+.in-rows { border-top: 1px solid var(--line); }
+.in-open { display: inline-flex; align-items: center; height: 44px; margin-top: 8px; padding: 0 18px; border: 0; border-radius: 22px;
+  background: var(--band); color: var(--band-small); font: 700 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.in-empty { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 48px 24px 0; text-align: center; }
+.in-empty-mark { --mk-1: var(--text); --mk-2: var(--band); width: 96px; height: 96px; }
+.in-empty p { margin: 0; max-width: 300px; font: 400 17px/24px var(--ui); color: var(--dim); }

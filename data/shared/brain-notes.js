@@ -21,8 +21,9 @@
   const BOOKS = {
     'the-eye': {
       name: 'The Eye',
-      blurb: 'Your shoots: the steps they move through, the framework tags you pick, the selects you put off.',
+      blurb: 'Your shoots: the ones you plan, the steps they move through, the framework tags you pick, the selects you put off.',
       kinds: [
+        { id: 'planned', name: 'Shoots planned', says: 'That you started planning a new shoot, and its kind once it has one (headshot, wedding…). Never its name, date or who’s in it.' },
         { id: 'status', name: 'Shoot steps', says: 'Each step a shoot moves to (booked, shot, waiting on selects, editing, delivered), and the step it left. Never the shoot or who was in it.' },
         { id: 'frameworks', name: 'Framework tags', says: 'The framework tags you tick or untick on a shoot: the framework and the tag.' },
         { id: 'selects', name: 'Putting off selects', says: 'That you put off asking for selects. Never who, or what you’d say.' },
@@ -107,6 +108,17 @@
     return BOOKS[app] ? BOOKS[app].kinds.map((k) => ({ ...k, on: isOn(app, k.id, store) })) : [];
   }
 
+  /**
+   * In the Mac app (mac/mother.swift), also straight into Mother's folder on this Mac, so App Hub's REPORT can count
+   * it: { app: its app.json, line? }. Anywhere else (the phone, a browser) there's no one to hand it to.
+   */
+  function toMac(body) {
+    try {
+      const mac = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.dfMother;
+      if (mac) mac.postMessage(body);
+    } catch (e) { /* the Mac app said no: the line stays in this browser all the same */ }
+  }
+
   /** Writes down one choice (when its kind is on): → the line, or null. Never throws. */
   function note(app, kind, action, item, context, at = new Date()) {
     try {
@@ -117,7 +129,9 @@
       const over = Math.max(store.lines.length - MOST_KEPT, 0);
       store.lines = store.lines.slice(over);
       store.saved = Math.max(store.saved - over, 0);
-      return write(app, store) ? row : null;
+      if (!write(app, store)) return null;
+      toMac({ app: appJson(app), line: row });
+      return row;
     } catch (e) {
       return null;
     }
@@ -130,6 +144,7 @@
     if (on === true) delete store.off[kind];
     else store.off[kind] = true;
     if (!write(app, store)) return 'That couldn’t be saved. Try again.';
+    toMac({ app: appJson(app) });
     const name = BOOKS[app].kinds.find((k) => k.id === kind).name;
     return on === true ? `Saved. ${name}: on, it goes to the brain.` : `Saved. ${name}: off, nothing of it is written.`;
   }

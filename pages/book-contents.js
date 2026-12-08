@@ -1,42 +1,37 @@
-// The home page (round 2, 01-home): the band, a slip when posts have come
-// from The Eye (posts-slip.js), then every layout newest first, each a strip
-// of its first slides, its name, "N slides · date" and its ... menu; the tip
-// at the end.
+// The home page (round 2, 01-home), in two sections (Starky, 6 Dec):
+// LAYOUTS, the band, then every layout newest first (components/toc-row.js);
+// the tip at the end. INCOMING, the band, a slip for each shoot whose posts
+// haven't been looked over yet (posts-slip.js; only here since 7 Dec,
+// Starky: shoot news belongs in Incoming), then the ones looked over or
+// tucked away (incoming.js). The section bar under them says which is showing.
 import { listProjects } from '../data/db.js';
 import { makePostsFromEye } from '../data/from-eye.js';
 import { slipsHtml, wireSlips } from './posts-slip.js';
 import { openPosts } from './posts.js';
-import { bandHtml, PLUS, MORE } from '../components/band.js';
-import { esc, shortDate, isIOS, isStandalone } from '../components/util.js';
-import { pageWord } from '../data/formats.js';
+import { incomingLinks, incomingHtml } from './incoming.js';
+import { bandHtml, PLUS } from '../components/band.js';
+import { tocRowHtml } from '../components/toc-row.js';
+import { markSection } from '../components/section-bar.js';
+import { sectionOfHash } from '../components/sections.js';
+import { isIOS, isStandalone } from '../components/util.js';
 import { TIP_KEY, TIP } from './book-sizes.js';
 
 export function addContents(ed) {
   Object.assign(ed, { drawPages, releaseThumbs, drawToc });
   ed.slips = '';
   ed.slipUrls = [];
+  ed.incoming = [];
+  ed.section = 'layouts';
   wireSlips(ed.leftEl, () => drawToc(), openPosts);
-  function rowHtml(p) {
-    const u = ed.thumbs.get(p.id);
-    return `
-      <div class="toc-row">
-        <a class="toc-open" href="#/edit/${esc(p.id)}" draggable="false">
-          <span class="toc-strip" aria-hidden="true">${u ? `<img src="${u}" alt="" draggable="false" />` : '<span class="toc-blank"></span>'}</span>
-          <span class="toc-text">
-            <span class="toc-name">${esc(p.name)}</span>
-            <span class="toc-meta">${p.slides} ${esc(pageWord(p, p.slides !== 1))} · ${esc(shortDate(p.updatedAt))}</span>
-          </span>
-        </a>
-        <button type="button" class="toc-more" data-layout-more="${esc(p.id)}" aria-label="More for ${esc(p.name)}">${MORE}</button>
-      </div>`;
-  }
-
   // Every layout on one page that scrolls; the tip at the end.
   function pageHtml() {
-    const rows = ed.chapters.map(rowHtml).join('');
+    if (ed.section === 'incoming') return `
+      ${bandHtml({ title: 'Layouts', place: 'Incoming' })}
+      ${ed.slips}
+      ${incomingHtml(ed.incoming, ed.chapters, ed.thumbs, !!ed.slips)}`;
+    const rows = ed.chapters.map((p) => tocRowHtml(p, ed.thumbs.get(p.id))).join('');
     return `
       ${bandHtml({ title: 'Layouts', place: 'All layouts' })}
-      ${ed.slips}
       <div class="list-head"><h2>Newest first <span>${ed.chapters.length}</span></h2><button type="button" class="list-act" data-toc="new">${PLUS}New layout</button></div>
       <div class="list-rule"></div>
       <div class="toc-list">${rows || '<p class="toc-empty">No layouts yet.</p>'}</div>
@@ -44,7 +39,11 @@ export function addContents(ed) {
   }
 
   function drawPages() {
+    const was = ed.leftEl.dataset.section;
     ed.leftEl.innerHTML = pageHtml();
+    ed.leftEl.dataset.section = ed.section;
+    if (was && was !== ed.section) ed.leftEl.scrollTop = 0;
+    markSection(ed.root, ed.section);
   }
 
   function releaseThumbs() {
@@ -57,12 +56,15 @@ export function addContents(ed) {
   // Finals waiting from The Eye are made into posts first (once), then drawn.
   let making = false;
   async function drawToc() {
+    ed.section = sectionOfHash((location.hash || '#/').slice(1));
     const [projects, urls] = [await listProjects(), []];
     const slips = await slipsHtml(urls).catch(() => '');
+    const incoming = await incomingLinks().catch(() => []);
     if (ed.destroyed) { urls.forEach((u) => URL.revokeObjectURL(u)); return; }
     releaseThumbs();
     ed.slips = slips;
     ed.slipUrls = urls;
+    ed.incoming = incoming;
     ed.chapters = projects;
     ed.chapters.forEach((p) => p.thumb && ed.thumbs.set(p.id, URL.createObjectURL(p.thumb)));
     ed.showTip = (() => {

@@ -25,8 +25,8 @@
   display: flex;
   background: var(--surface);
   border-top: 3px solid var(--ink);
-  /* Close to the home bar, the way iPhone apps' own tab bars sit. */
-  padding: 2px 0 max(4px, calc(var(--sa-b) - 14px));
+  /* The other notebooks' section bar foot, so every bar ends the same distance from the edge (DESIGN.md 9.4). */
+  padding: 2px 0 max(11px, calc(var(--sa-b) - 13px));
 }
 .tool {
   flex: 1;

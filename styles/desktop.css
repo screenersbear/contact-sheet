@@ -1,0 +1,10 @@
+/* Layouts on a computer monitor (Starky, 2026-12-04). The rail (the way
+   back to the notebooks, then LAYOUTS and INCOMING) and popups as cards are every notebook's
+   (styles/shared/desktop.css); here the page fills the window beside the
+   rail and the band runs its width. Only on a wide window with a mouse; a
+   phone and an iPad are as they were. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  :where(html:not(.is-turned)) #app { --side: var(--desk-side); max-width: none; margin: 0 0 0 var(--rail); padding: 0 var(--desk-side) 64px; }
+  :where(html:not(.is-turned)) .toc-page { --side: var(--desk-side); left: var(--rail); }
+  .nb-toc .toc-page { bottom: 0; } /* the section bar is the rail at the left */
+}

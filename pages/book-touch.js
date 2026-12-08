@@ -1,10 +1,12 @@
 // Touching the notebook: turning it by hand while it's shut, swiping the
-// home page sideways (right shuts it), the keys, and its buttons.
+// home page sideways (left to Incoming, right back to Layouts and then
+// shut), the keys, and its buttons.
 import { sheetIsOpen } from '../components/sheet.js';
 import { makeTurnable } from './cover-spin.js';
 import { TIP_KEY } from './book-sizes.js';
 import { openOptions } from './options.js';
 import { layoutMenu } from './layout-menu.js';
+import { openPosts } from './posts.js';
 
 export function addTouch(ed) {
   Object.assign(ed, { onKey });
@@ -86,14 +88,20 @@ export function addTouch(ed) {
       else ed.startNew();
       return;
     }
-    // The way back to the notebooks, in the slim bar under the home page,
-    // shuts the notebook (back to the shelf); NEW LAYOUT starts a new one.
+    // The way back to the notebooks, at the left of the section bar, shuts
+    // the notebook (back to the shelf); NEW LAYOUT starts a new one; LOOK
+    // THEM OVER in Incoming opens a hand-off's posts.
     if (e.target.closest('[data-books]')) {
       location.hash = '#/';
       return;
     }
     if (e.target.closest('[data-toc="new"]')) {
       ed.startNew();
+      return;
+    }
+    const posts = e.target.closest('[data-in-open]');
+    if (posts) {
+      if (!sheetIsOpen()) openPosts(posts.dataset.inOpen);
       return;
     }
     const more = e.target.closest('[data-layout-more]');

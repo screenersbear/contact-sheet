@@ -7,14 +7,17 @@ import { mountStickers } from '../components/stickers.js';
 import { RATIO, STACK, TURNED, PERSPECTIVE, TAB_OUT, RIM, OVER, OPEN_MS, ZOOM_MS, TABS, artReady, currentMode } from './book-sizes.js';
 import { addContents } from './book-contents.js';
 import { addTouch } from './book-touch.js';
+import { sectionBarHtml, markSection } from '../components/section-bar.js';
+import { sectionOfHash, stepFrom } from '../components/sections.js';
 
 
 export function mountBook(view, startMode, onNew) {
   const ed = {  }; // what this screen's parts share (see the files it adds)
-  // In the suite, the way back to the notebooks in a slim bar under the
-  // home page: Layouts has one section, so no section bar (round 2 list/06).
+  // Under the home page, the section bar: LAYOUTS and INCOMING (6 Dec), and
+  // in the suite the way back to the notebooks at its left (DESIGN.md 9.4).
   // Its [data-books] is book-touch.js's, as the band's button was.
-  const way = window.DF_SUITE && window.DFWayBack ? window.DFWayBack.barHtml() : '';
+  const way = !!(window.DF_SUITE && window.DFWayBack);
+  const hereNow = () => sectionOfHash((location.hash || '#/').slice(1) || '/');
   Object.assign(ed, { startNew });
   document.body.dataset.route = 'book';
   view.innerHTML = `
@@ -44,7 +47,7 @@ export function mountBook(view, startMode, onNew) {
       </div>
       <div class="nb-toc" hidden>
         <div class="toc-page" data-tocbook data-left></div>
-        ${way}
+        ${sectionBarHtml(hereNow())}
       </div>
     </div>
     <button type="button" class="nb-sun" aria-label="App options">${ICONS.sun}</button>`;
@@ -131,9 +134,11 @@ export function mountBook(view, startMode, onNew) {
   }
   addContents(ed);
 
-  // Swiping back (right) from the contents shuts the notebook.
+  // Swiping left goes on to Incoming; right goes back to Layouts, and from
+  // Layouts shuts the notebook.
   const step = (dir) => {
-    if (dir < 0) location.hash = '#/';
+    const to = stepFrom(hereNow(), dir);
+    if (to) location.hash = to;
   }; ed.step = step;
 
   function setMode(next, instant = false) {
@@ -146,6 +151,7 @@ export function mountBook(view, startMode, onNew) {
     if (next === 'closed') root.classList.remove('cover-later');
     root.classList.toggle('no-anim', instant);
     if (next === 'toc') {
+      markSection(root, hereNow());
       ed.drawToc();
       root.dataset.mode = 'toc';
       const show = () => {

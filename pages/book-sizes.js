@@ -40,6 +40,6 @@ export function artReady() {
 }
 
 export function modeOfHash(h) {
-  return h === '/contents' || h === '/book' ? 'toc' : 'closed';
+  return h === '/contents' || h === '/book' || h === '/incoming' ? 'toc' : 'closed';
 }
 export const currentMode = () => modeOfHash((location.hash || '#/').slice(1) || '/');

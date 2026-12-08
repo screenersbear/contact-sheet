@@ -18,10 +18,26 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
   };
 
+  // In the Mac app (mac/mother.swift), a Back up made or a Restore done is
+  // noted with its time, so App Hub's DEVICES can say when the notebooks last
+  // moved between phone and Mac. Anywhere else there's no one to tell.
+  function tellMac(moved) {
+    try {
+      const mac = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.dfMother;
+      if (mac) mac.postMessage({ moved });
+    } catch (e) { /* the Mac app said no: the backup is just the same */ }
+  }
+
   // { parts, size, release, done } (df-data.js's zipBackup), or null with
   // nothing to back up. `only` (an app id): just that notebook, the very
   // backup its own Options made before. Otherwise all four.
   async function makeBackup(onProgress, only) {
+    const made = await zipFor(onProgress, only);
+    if (made) tellMac('backup');
+    return made;
+  }
+
+  async function zipFor(onProgress, only) {
     if (only) {
       const b = BOOKS[only];
       return D.zipBackup({
@@ -117,8 +133,9 @@
   // app id) puts back just that notebook's part.
   async function restore(files, { only, onProgress = () => {} } = {}) {
     const list = Array.isArray(files) ? files : [files];
-    if (list.length && (await D.isZipFile(list[0]))) return restoreZip(list, onProgress, only);
-    return restoreJson(list[0], only);
+    const done = list.length && (await D.isZipFile(list[0])) ? await restoreZip(list, onProgress, only) : await restoreJson(list[0], only);
+    tellMac('restore');
+    return done;
   }
 
   Object.assign(B, { makeBackup, restoreZip, whatsIn, restore });

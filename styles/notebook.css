@@ -52,7 +52,8 @@
 
 /* The notebook's frame, the same in the contents and every chapter. */
 :root {
-  --sa-t: env(safe-area-inset-top);
+  --status-bar: var(--test-safe-top, env(safe-area-inset-top, 0px)); /* (tests stand in for iOS's with --test-safe-top) */
+  --sa-t: var(--status-bar);
   --sa-b: env(safe-area-inset-bottom);
   --nb-t: max(var(--sa-t), 10px);
   --nb-b: max(calc(var(--sa-b) + 2px), 10px);
@@ -67,6 +68,10 @@ html { background: var(--bg); font-synthesis: none; -webkit-font-synthesis: none
 /* For a moment as the iPhone app opens (components/screen-fit.js): taller than the screen, so
    iOS measures the screen again. */
 html.ios-nudge body { min-height: calc(var(--screen-h, 100vh) + 160px); overflow: visible; }
+/* Since iOS 26 the home-screen app blurs a strip under the clock, about 43pt past
+   the status bar: on an iPhone app (../suite.js sets ios-app) the top starts below it. */
+html.ios-app:not(.is-turned) { --sa-t: calc(var(--status-bar) + min(52px, var(--status-bar) * 100)); }
+
 /* A sideways iPhone (components/upright.js): the page is laid out at its upright
    size and drawn a quarter turn round, so it stays the way up it is in your
    hand. The phone's top edge keeps the top's room and the bottom a home bar's
@@ -109,6 +114,16 @@ body[data-route="book"] #app { padding: 0; max-width: none; }
   -webkit-touch-callout: none;
   touch-action: manipulation;
 }
+/* Since iOS 26 the strip by the clock takes the colour of what's fixed at the top of
+   the screen (the notebook), so on the home page that's the band's colour, never a
+   white strip over it (Starky, 6 Dec). The page's paper covers it, so nothing else
+   changes; it waits until the page has faded in. A page of its own (the posts,
+   export) does the same. */
+.nb.is-reading { background: var(--band); transition: opacity 0.2s, background-color 0s linear 0.24s; }
+/* On the phone (7 Dec) the strip was still white: iOS took it from the page's own
+   background. That's the band's colour too, under the notebook, which covers it. */
+body[data-route="book"]:has(.nb.is-reading) { background: var(--band); }
+.sheet-overlay:has(> .sheet-page) { background: var(--band); }
 /* On the fade: opacity here, not on the book, or its 3D would flatten. */
 .nb.is-waiting { opacity: 0; }
 .nb-float {

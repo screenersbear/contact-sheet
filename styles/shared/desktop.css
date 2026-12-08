@@ -1,0 +1,30 @@
+/* Every notebook on a computer monitor (Starky, 2026-12-04: "keep the same
+   pages and aesthetic but make a layout that makes sense for a computer
+   monitor"). Only on a wide window with a mouse (the Mac app, a browser on a
+   computer), never on a phone or an iPad held in the hand. The section bar
+   stands up along the left as a rail (the way back to the notebooks on top,
+   then each section's mark over its name), the band runs the width of the
+   window, and popups rise in the middle as cards instead of from the foot.
+   Same pages, parts and colours. Each notebook's own styles/desktop.css
+   lays out its lists. Kept with the shelf's styles and copied into each
+   notebook by tools/sync.py shared. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  :root { --rail: 104px; --desk-side: 48px; }
+
+  /* The rail: The Eye's .tabbar, Ref's and Rounds' .nav-bar, Layouts' slim bar. */
+  :is(.tabbar, .nav-bar, .way-back-bar) {
+    top: 0; bottom: 0; left: 0; right: auto; width: var(--rail); height: auto; max-width: none; margin: 0;
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: center; gap: 20px;
+    padding: 28px 0; border-top: 0; border-right: 1px solid #E1E1DC; box-shadow: none; transform: none; will-change: auto;
+  }
+  :is(.tabbar, .nav-bar, .way-back-bar).has-way, html.df-suite .tabbar { flex-direction: column; align-items: center; padding: 28px 0; }
+  :is(.tabbar, .nav-bar, .way-back-bar) .way-back { flex: none; width: 44px; height: 44px; margin: 0 0 4px; }
+  :is(.tabbar, .nav-bar, .way-back-bar) .way-back-rule { flex: none; align-self: center; width: 36px; height: 1px; margin: 0 0 6px; }
+  .nav-bar > .sec-row, .nav-bar.has-way > .sec-row { flex: none; flex-direction: column; align-items: center; gap: 20px; }
+  :is(.nav-bar, .nav-bar.has-way) .sec, .tabbar .tab { flex: none; min-width: 0; width: 88px; height: auto; padding: 6px 0; }
+  .nav-dock { display: none; } /* holding the bar: a phone's way to jump, not needed beside a rail */
+
+  /* Popups: a card in the middle of the window. */
+  .sheet-overlay { align-items: center; }
+  .sheet-overlay > .sheet { border-radius: 14px; }
+}

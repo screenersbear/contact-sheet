@@ -47,7 +47,10 @@
   // ---------- Rows for the preview ----------
   // A hand-off: what it is, who sent it and when ("From The Eye, today"). It
   // opens the notebook on the page its slip is on.
-  const SLIP_AT = { ref: 'boards', 'the-eye': 'overview', 'contact-sheet': 'contents', rounds: 'today' };
+  // (Layouts' hand-offs live in its INCOMING section since 6 Dec, and Ref's
+  // asks for a board, a yes from Rounds, in its own INCOMING since 7 Dec.)
+  const SLIP_AT = { ref: 'boards', 'the-eye': 'overview', 'contact-sheet': 'incoming', rounds: 'today' };
+  const slipAt = (l) => (l.toApp === 'ref' && l.type === 'new-client' ? 'incoming' : SLIP_AT[l.toApp]);
   function handoffTitle(l) {
     if (l.type === 'finals') return C.postsTitle(((l.postIds || []).length) || 2, l.title);
     if (l.type === 'new-client') return `${text(l.name) || 'Someone'} said yes`;
@@ -56,7 +59,7 @@
   function handoffRow(l) {
     const when = C.whenWords(l.createdAt);
     const sender = (C.NOTEBOOKS[l.fromApp] || { name: l.fromApp }).name;
-    return { kind: 'handoff', from: l.fromApp, to: l.toApp, title: handoffTitle(l), line: `From ${sender}${when ? `, ${when === 'Today' ? 'today' : when}` : ''}`, params: SLIP_AT[l.toApp] ? { at: SLIP_AT[l.toApp] } : null };
+    return { kind: 'handoff', from: l.fromApp, to: l.toApp, title: handoffTitle(l), line: `From ${sender}${when ? `, ${when === 'Today' ? 'today' : when}` : ''}`, params: slipAt(l) ? { at: slipAt(l) } : null };
   }
   const ownRow = (app, x) => ({ kind: 'own', from: app, to: app, title: x.title, line: x.line, late: x.late, set: x.set, params: x.params || null });
 

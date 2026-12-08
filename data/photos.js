@@ -61,6 +61,24 @@ async function stillsOf(src, width, height) {
   return { preview, previewW: pw, previewH: ph, thumb };
 }
 
+// A photo's pictures from the one another device sent (data/sync.js): the
+// sent copy stands in for the original here.
+export async function stillsFromBytes(bytes) {
+  const original = new Blob([bytes], { type: 'image/jpeg' });
+  const url = URL.createObjectURL(original);
+  try {
+    const img = await loadImage(url);
+    const width = img.naturalWidth;
+    const height = img.naturalHeight;
+    if (!width || !height) throw new Error('empty');
+    const stills = await stillsOf(img, width, height);
+    img.src = '';
+    return { original, type: 'image/jpeg', width, height, ...stills };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 async function importFile(projectId, file) {
   const url = URL.createObjectURL(file);
   try {

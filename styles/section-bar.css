@@ -1,0 +1,22 @@
+/* Layouts' section bar (DESIGN.md 9.4, 6 Dec): on paper under the home
+   page, a 1px line on top, in the suite the way back to the notebooks at its
+   left (shared/pending.css draws it), then LAYOUTS and INCOMING, each a 28px
+   mark over its name (10px capitals). The one you're on is in berry blade
+   black and the notebook's colour, its name bold; the other in two greys.
+   (components/section-bar.js draws it.) */
+:root { --cs-foot: max(11px, calc(var(--sa-b) - 13px)); --cs-bar: calc(64px + var(--cs-foot)); }
+.cs-sections {
+  position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; height: var(--cs-bar); max-width: 620px; margin: 0 auto; box-sizing: border-box;
+  display: flex; align-items: flex-start; padding: 8px 12px var(--cs-foot); background: var(--paper); border-top: 1px solid var(--line);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.cs-sections.has-way { padding-left: 0; }
+/* Installed, out of sight only while iOS is put right on a screen it opened short (screen-fit.js). */
+@media (display-mode: standalone) { html.fitting .cs-sections { visibility: hidden; } }
+.cs-sections .sec-row { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: flex-start; gap: 48px; }
+.cs-sections .sec { --mk-1: #9AA3A8; --mk-2: #D6DADD; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 96px; height: 52px;
+  font: 500 10px/14px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); text-decoration: none; -webkit-touch-callout: none; }
+.cs-sections .sec[aria-current="page"] { --mk-1: var(--text); --mk-2: var(--band); color: var(--text); font-weight: 700; }
+.cs-sections .sec svg { width: 28px; height: 28px; }
+.cs-sections .mk-1, .in-empty-mark .mk-1 { fill: var(--mk-1); }
+.cs-sections .mk-2, .in-empty-mark .mk-2 { fill: var(--mk-2); }
